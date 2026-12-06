@@ -59,7 +59,7 @@ Projeto **Maven, Java 21**, no mesmo formato dos projetos da disciplina: abra a 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\gerar_jars.ps1
 ```
-Gera `jars\memoria-rmi.jar` junto com `Iniciar Servidor.bat`, `Iniciar Jogador.bat` e `Iniciar Tudo.bat`. Usa o JDK 21 de `C:\Program Files\Java\jdk-21`.
+Gera `jars\memoria-rmi.jar` junto com `Iniciar Servidor.bat`, `Iniciar Jogador.bat` e `Iniciar Tudo.bat`. Procura o JDK 21 em `C:\Program Files\Java\jdk-21`, no `JAVA_HOME` (a pasta do JDK, sem o `\bin`; com o `\bin` também funciona), nas pastas dos distribuidores (Adoptium, Microsoft, Zulu, Corretto) e no PATH. Os `.bat` procuram o Java na mesma ordem.
 
 ### Linux
 

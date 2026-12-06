@@ -15,11 +15,37 @@ $RAIZ = $PSScriptRoot
 Set-Location $RAIZ
 
 # ---------------------------------------------------------------- JDK
-$JDK = "C:\Program Files\Java\jdk-21"
-if (-not (Test-Path (Join-Path $JDK "bin\javac.exe"))) { $JDK = $env:JAVA_HOME }
-if (-not $JDK -or -not (Test-Path (Join-Path $JDK "bin\javac.exe"))) {
-    throw "JDK 21 não encontrado: instale em C:\Program Files\Java\jdk-21 ou defina JAVA_HOME"
+# Procura um JDK 21+ com javac: JAVA_HOME (aceita também a pasta ...\bin), a instalação padrão,
+# as pastas dos distribuidores mais comuns e, por último, o javac que estiver no PATH.
+function Encontrar-JDK {
+    $candidatos = @()
+    if ($env:JAVA_HOME) {
+        $home_ = $env:JAVA_HOME.Trim('"').TrimEnd('\')
+        $candidatos += $home_
+        if ((Split-Path $home_ -Leaf) -ieq "bin") { $candidatos += (Split-Path $home_ -Parent) }
+    }
+    $candidatos += "C:\Program Files\Java\jdk-21"
+    foreach ($base in @("C:\Program Files\Java", "C:\Program Files\Eclipse Adoptium", "C:\Program Files\Microsoft",
+                        "C:\Program Files\Zulu", "C:\Program Files\Amazon Corretto", "C:\Program Files\BellSoft")) {
+        if (Test-Path $base) {
+            $candidatos += (Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
+                            Where-Object { $_.Name -match 'jdk-?(2[1-9]|[3-9]\d)' } |
+                            Sort-Object Name -Descending).FullName
+        }
+    }
+    $javac = Get-Command javac.exe -ErrorAction SilentlyContinue
+    if ($javac) { $candidatos += (Split-Path (Split-Path $javac.Source -Parent) -Parent) }
+    foreach ($c in $candidatos) {
+        if ($c -and (Test-Path (Join-Path $c "bin\javac.exe"))) { return $c }
+    }
+    return $null
 }
+
+$JDK = Encontrar-JDK
+if (-not $JDK) {
+    throw "JDK 21 não encontrado. Instale o JDK 21 ou defina JAVA_HOME com a pasta do JDK (ex.: C:\Program Files\Java\jdk-21, sem o \bin) e abra um novo PowerShell."
+}
+Write-Host "== JDK: $JDK"
 $JAVAC = Join-Path $JDK "bin\javac.exe"
 $JAR = Join-Path $JDK "bin\jar.exe"
 $JAVA = Join-Path $JDK "bin\java.exe"
