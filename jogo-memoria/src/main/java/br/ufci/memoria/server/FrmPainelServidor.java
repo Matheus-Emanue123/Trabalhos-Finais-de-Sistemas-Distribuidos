@@ -145,13 +145,16 @@ public class FrmPainelServidor extends JFrame {
             String ip = String.valueOf(cbIp.getSelectedItem()).trim();
             int portaRegistry = Integer.parseInt(txtPortaRegistry.getText().trim());
             int portaObjeto = Integer.parseInt(txtPortaObjeto.getText().trim());
-            int portaHttp = Integer.parseInt(txtPortaHttp.getText().trim());
+            int portaPedida = Integer.parseInt(txtPortaHttp.getText().trim());
+            int portaHttp = portaPedida;
             SwingUtilities.invokeLater(() -> { btnLigar.setEnabled(false); lblStatus.setText("Ligando..."); });
             Main.configurarRmi(ip);
             servidor = MemoryGameServer.start(portaRegistry, portaObjeto);
             if (chkGateway.isSelected()) {
                 gateway = new WebGateway(ip, portaRegistry, Main.PORTA_CALLBACK);
-                gateway.start(portaHttp);
+                portaHttp = gateway.start(portaPedida);
+                int usada = portaHttp;
+                SwingUtilities.invokeLater(() -> txtPortaHttp.setText(String.valueOf(usada)));
             }
             String status = "No ar: rmi://" + ip + ":" + portaRegistry + "/" + MemoryGameServer.BINDING_NAME
                     + (gateway != null ? "   ·   http://" + ip + ":" + portaHttp : "");

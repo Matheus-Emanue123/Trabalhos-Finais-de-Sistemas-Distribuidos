@@ -61,8 +61,21 @@ public class WebGateway {
         this.callbackPort = callbackPort;
     }
 
-    public void start(int httpPort) throws IOException {
-        http = HttpServer.create(new InetSocketAddress("0.0.0.0", httpPort), 64);
+    /**
+     * Sobe o HTTP na porta pedida; se ela estiver ocupada (ex.: GlassFish na 8080), tenta as
+     * próximas de 10 em 10 (8090, 8100…). Retorna a porta realmente usada.
+     */
+    public int start(int httpPort) throws IOException {
+        int porta = httpPort;
+        for (int tentativa = 0; ; tentativa++, porta += 10) {
+            try {
+                http = HttpServer.create(new InetSocketAddress("0.0.0.0", porta), 64);
+                break;
+            } catch (java.net.BindException ocupada) {
+                if (tentativa == 4) throw ocupada;
+                System.out.println("Porta HTTP " + porta + " ocupada; tentando " + (porta + 10) + "...");
+            }
+        }
         // THREADS: Virtual Threads (uma por requisição).
         //  - Cada aba do navegador mantém um canal SSE aberto o tempo todo (/api/events), parado
         //    esperando os callbacks do servidor, e faz requisições curtas a cada jogada. Com threads
@@ -78,7 +91,7 @@ public class WebGateway {
         http.createContext("/", this::handleStatic);
         http.start();
         reaper.scheduleAtFixedRate(this::reapSessions, 5, 5, TimeUnit.SECONDS);
-        Logs.gateway("HTTP em http://" + System.getProperty("java.rmi.server.hostname") + ":" + httpPort
+        Logs.gateway("HTTP em http://" + System.getProperty("java.rmi.server.hostname") + ":" + porta
                 + "  (cliente RMI de " + serverHost + ":" + registryPort + ", callbacks na porta " + callbackPort + ")");
         try {
             service();
@@ -86,6 +99,7 @@ public class WebGateway {
         } catch (RemoteException e) {
             Logs.gateway("servidor RMI ainda indisponível (" + e.getMessage() + "). Tentaremos de novo a cada jogada.");
         }
+        return porta;
     }
 
     /** Desliga o HTTP, desregistra as sessões no servidor e desexporta os callbacks. */

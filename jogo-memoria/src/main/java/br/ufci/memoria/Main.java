@@ -55,13 +55,13 @@ public class Main {
             case "gateway":
                 String server = o.get("server");
                 if (server == null) { System.out.println("Informe --server IP_DO_SERVIDOR"); return; }
-                new WebGateway(server, regPort, cbPort).start(httpPort);
-                System.out.println("Abra no navegador: http://localhost:" + httpPort);
+                int portaGateway = new WebGateway(server, regPort, cbPort).start(httpPort);
+                System.out.println("Abra no navegador: http://localhost:" + portaGateway);
                 break;
             case "all":
                 MemoryGameServer.start(regPort, objPort);
-                new WebGateway(ip, regPort, cbPort).start(httpPort);
-                System.out.println("Abra no navegador: http://localhost:" + httpPort + "  (ou http://" + ip + ":" + httpPort + " de outro host)");
+                int portaTudo = new WebGateway(ip, regPort, cbPort).start(httpPort);
+                System.out.println("Abra no navegador: http://localhost:" + portaTudo + "  (ou http://" + ip + ":" + portaTudo + " de outro host)");
                 break;
             default:
                 usage();
@@ -99,10 +99,25 @@ public class Main {
 
     /** Prefere um IPv4 de rede privada (192.168.x, 10.x, 172.16-31.x). */
     public static String detectIp() {
+        String vpn = zeroTierIp();
+        if (vpn != null) return vpn; // hosts em cidades diferentes: o IP da VPN é o que os outros enxergam
         List<String> ips = allIps();
         for (String ip : ips) if (ip.startsWith("192.168.")) return ip;
         for (String ip : ips) if (ip.startsWith("10.") || ip.matches("172\\.(1[6-9]|2\\d|3[01])\\..*")) return ip;
         return ips.isEmpty() ? "127.0.0.1" : ips.get(0);
+    }
+
+    /** IPv4 da interface do ZeroTier (Linux: "zt…"; Windows: "ZeroTier One …"), ou null se não houver. */
+    static String zeroTierIp() {
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                String nome = ni.getName() + " " + ni.getDisplayName();
+                if (!ni.isUp() || !(ni.getName().startsWith("zt") || nome.contains("ZeroTier"))) continue;
+                for (InetAddress a : Collections.list(ni.getInetAddresses()))
+                    if (a instanceof Inet4Address) return a.getHostAddress();
+            }
+        } catch (Exception ignored) { }
+        return null;
     }
 
     public static List<String> allIps() {
