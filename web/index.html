@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo da Memória — Java RMI</title>
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-lobby">
+
+<!-- ===================== CENÁRIO (fundo animado por tema) ===================== -->
+<div id="scene">
+  <canvas id="bg"></canvas>
+  <div class="scene-zodiac">
+    <div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div>
+    <div class="moon"></div>
+  </div>
+  <div class="scene-pokemon">
+    <div class="sun"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <svg class="hills" viewBox="0 0 1600 400" preserveAspectRatio="none">
+      <path d="M0 260C200 160 380 200 560 230S900 130 1100 190s360 30 500-20V400H0Z" fill="#4c9a5a"/>
+      <path d="M0 310c240-70 420-40 640-10s520-80 760-30 200 20 200 20V400H0Z" fill="#3a8048"/>
+    </svg>
+    <div class="trees left"></div><div class="trees right"></div>
+  </div>
+</div>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="screen-login" class="screen panel-center">
+  <div class="glass login-box">
+    <div class="logo">
+      <div class="logo-cards"><span></span><span></span><span></span></div>
+      <h1>Jogo da Memória</h1>
+      <p>Multiplayer distribuído com <b>Java RMI</b> · até 3 jogadores</p>
+    </div>
+    <form id="login-form">
+      <label>Seu nome</label>
+      <input id="login-name" maxlength="18" placeholder="Ex.: Ana" autocomplete="off" required>
+      <button class="btn primary" type="submit">Entrar</button>
+    </form>
+    <div id="login-info" class="muted small"></div>
+  </div>
+</section>
+
+<!-- ===================== LOBBY ===================== -->
+<section id="screen-lobby" class="screen hidden">
+  <header class="topbar glass">
+    <div class="brand">🃏 Jogo da Memória <span class="muted">· lobby</span></div>
+    <div class="me"><span class="dot online"></span> <b id="me-name"></b> <span id="server-info" class="muted small"></span></div>
+  </header>
+  <div class="lobby-grid">
+    <div class="glass create">
+      <h2>Criar sala</h2>
+      <p class="muted small">Escolha o tema. Cada tema tem seu próprio deck e cenário.</p>
+      <div class="theme-pick">
+        <button class="theme-opt selected" data-theme="zodiac">
+          <div class="theme-preview" id="prev-zodiac"></div>
+          <b>Zodíaco</b><span>O Observatório Celeste · 12 signos</span>
+        </button>
+        <button class="theme-opt" data-theme="pokemon">
+          <div class="theme-preview" id="prev-pokemon"></div>
+          <b>Pokémon</b><span>A Arena da Floresta · 20 Pokémon</span>
+        </button>
+      </div>
+      <div class="row">
+        <label>Pares <select id="opt-pairs"></select></label>
+        <label>Jogadores
+          <select id="opt-players"><option value="2">2</option><option value="3" selected>3</option></select>
+        </label>
+        <button class="btn primary" id="btn-create">Criar sala</button>
+      </div>
+    </div>
+    <div class="glass rooms">
+      <h2>Salas abertas</h2>
+      <div id="room-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== JOGO ===================== -->
+<section id="screen-game" class="screen hidden">
+  <header class="topbar glass">
+    <div class="brand"><span id="g-theme-title"></span> <span class="muted">· sala</span> <b id="g-room"></b></div>
+    <div class="stats">
+      <span>Pares <b id="g-pairs">0/0</b></span>
+      <span>Jogadas <b id="g-moves">0</b></span>
+      <button class="btn ghost small" id="btn-sound" title="Som">🔊</button>
+      <button class="btn ghost small" id="btn-leave">Sair da sala</button>
+    </div>
+  </header>
+
+  <aside id="players" class="glass"></aside>
+
+  <div id="turn-banner"></div>
+
+  <main id="stage">
+    <div id="gl"></div>
+  </main>
+
+  <div id="waiting" class="glass hidden">
+    <h2>Aguardando jogadores</h2>
+    <p class="muted">Compartilhe o código da sala: <b class="code" id="w-code"></b></p>
+    <ul id="w-players"></ul>
+    <button class="btn primary" id="btn-start">Iniciar partida</button>
+    <p id="w-hint" class="muted small"></p>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="glass result-box">
+      <div class="trophy">🏆</div>
+      <h2 id="r-title"></h2>
+      <ol id="r-scores"></ol>
+      <div class="row center">
+        <button class="btn primary" id="btn-restart">Jogar novamente</button>
+        <button class="btn ghost" id="btn-back">Voltar ao lobby</button>
+      </div>
+      <p id="r-hint" class="muted small"></p>
+    </div>
+  </div>
+</section>
+
+<div id="toasts"></div>
+
+<script src="js/deck-zodiac.js"></script>
+<script src="js/deck-pokemon.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/app.js"></script>
+<script type="module" src="js/board3d.js"></script>
+</body>
+</html>

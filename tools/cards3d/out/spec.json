@@ -1,0 +1,1076 @@
+{
+ "zodiac": [
+  {
+   "id": 0,
+   "key": "aries",
+   "name": "Áries",
+   "being": "O Carneiro",
+   "dates": "21/03 – 19/04",
+   "element": "Fogo",
+   "colors": [
+    "#ff8a3d",
+    "#7a1d12"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 1,
+   "key": "taurus",
+   "name": "Touro",
+   "being": "O Touro",
+   "dates": "20/04 – 20/05",
+   "element": "Terra",
+   "colors": [
+    "#7fbf6a",
+    "#1f3b1c"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z008": {
+     "order": 8,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 2,
+   "key": "gemini",
+   "name": "Gêmeos",
+   "being": "Os Gêmeos",
+   "dates": "21/05 – 20/06",
+   "element": "Ar",
+   "colors": [
+    "#9fd0ff",
+    "#22305e"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 3,
+   "key": "cancer",
+   "name": "Câncer",
+   "being": "O Caranguejo",
+   "dates": "21/06 – 22/07",
+   "element": "Água",
+   "colors": [
+    "#5fc6e0",
+    "#0d2b4a"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 4,
+   "key": "leo",
+   "name": "Leão",
+   "being": "O Leão",
+   "dates": "23/07 – 22/08",
+   "element": "Fogo",
+   "colors": [
+    "#ff8a3d",
+    "#7a1d12"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z008": {
+     "order": 8,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 5,
+   "key": "virgo",
+   "name": "Virgem",
+   "being": "A Donzela",
+   "dates": "23/08 – 22/09",
+   "element": "Terra",
+   "colors": [
+    "#7fbf6a",
+    "#1f3b1c"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z008": {
+     "order": 8,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z009": {
+     "order": 9,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z010": {
+     "order": 10,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z011": {
+     "order": 11,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z012": {
+     "order": 12,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z013": {
+     "order": 13,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z014": {
+     "order": 14,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z015": {
+     "order": 15,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z016": {
+     "order": 16,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z017": {
+     "order": 17,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 6,
+   "key": "libra",
+   "name": "Libra",
+   "being": "A Balança",
+   "dates": "23/09 – 22/10",
+   "element": "Ar",
+   "colors": [
+    "#9fd0ff",
+    "#22305e"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 7,
+   "key": "scorpio",
+   "name": "Escorpião",
+   "being": "O Escorpião",
+   "dates": "23/10 – 21/11",
+   "element": "Água",
+   "colors": [
+    "#5fc6e0",
+    "#0d2b4a"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z008": {
+     "order": 8,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z009": {
+     "order": 9,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z010": {
+     "order": 10,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z011": {
+     "order": 11,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z012": {
+     "order": 12,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z013": {
+     "order": 13,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z014": {
+     "order": 14,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 8,
+   "key": "sagittarius",
+   "name": "Sagitário",
+   "being": "O Centauro Arqueiro",
+   "dates": "22/11 – 21/12",
+   "element": "Fogo",
+   "colors": [
+    "#ff8a3d",
+    "#7a1d12"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "ellipse",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z008": {
+     "order": 8,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z009": {
+     "order": 9,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 9,
+   "key": "capricorn",
+   "name": "Capricórnio",
+   "being": "A Cabra-Marinha",
+   "dates": "22/12 – 19/01",
+   "element": "Terra",
+   "colors": [
+    "#7fbf6a",
+    "#1f3b1c"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z008": {
+     "order": 8,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 10,
+   "key": "aquarius",
+   "name": "Aquário",
+   "being": "O Aguadeiro",
+   "dates": "20/01 – 18/02",
+   "element": "Ar",
+   "colors": [
+    "#9fd0ff",
+    "#22305e"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  },
+  {
+   "id": 11,
+   "key": "pisces",
+   "name": "Peixes",
+   "being": "Os Peixes",
+   "dates": "19/02 – 20/03",
+   "element": "Água",
+   "colors": [
+    "#5fc6e0",
+    "#0d2b4a"
+   ],
+   "shapes": {
+    "z000": {
+     "order": 0,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z001": {
+     "order": 1,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z002": {
+     "order": 2,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z003": {
+     "order": 3,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z004": {
+     "order": 4,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z005": {
+     "order": 5,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z006": {
+     "order": 6,
+     "tag": "path",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    },
+    "z007": {
+     "order": 7,
+     "tag": "circle",
+     "fill": "#000",
+     "stroke": "none",
+     "sw": 1,
+     "op": 1
+    }
+   }
+  }
+ ]
+}

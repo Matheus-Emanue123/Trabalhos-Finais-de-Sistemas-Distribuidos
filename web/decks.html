@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Decks — Jogo da Memória</title>
+<link rel="stylesheet" href="css/cards.css">
+<style>
+  body { margin: 0; background: #0d1020; color: #eee; font-family: "Segoe UI", Arial, sans-serif; padding: 24px 32px 60px; }
+  h1 { font-weight: 300; letter-spacing: .05em; margin: 0 0 4px; }
+  h2 { margin: 36px 0 6px; font-weight: 600; }
+  p { opacity: .7; margin: 0 0 18px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 22px; perspective: 1400px; }
+  .card { --cw: 150px; }
+  .card:hover { transform: translateZ(30px) rotateX(8deg); }
+  .hint { font-size: 13px; opacity: .55; }
+</style>
+</head>
+<body>
+<h1>Jogo da Memória — decks 3D</h1>
+<p class="hint">Passe o mouse para inclinar · clique para virar a carta</p>
+<div id="out"></div>
+<script src="js/deck-zodiac.js"></script>
+<script src="js/deck-pokemon.js"></script>
+<script>
+  const out = document.getElementById('out');
+  for (const deck of [DECKS.zodiac, DECKS.pokemon]) {
+    out.insertAdjacentHTML('beforeend', `<h2>${deck.title} <small style="opacity:.5;font-weight:300">— ${deck.subtitle}</small></h2><p>${deck.size} cartas + verso</p>`);
+    const g = document.createElement('div'); g.className = 'grid'; out.appendChild(g);
+    const mk = (inner, flipped) => {
+      const c = document.createElement('div'); c.className = 'card' + (flipped ? ' flipped' : '');
+      c.innerHTML = `<div class="card-inner"><div class="card-face back">${deck.back()}</div><div class="card-face front">${inner}</div></div>`;
+      c.onclick = () => c.classList.toggle('flipped');
+      g.appendChild(c);
+    };
+    mk('', false);
+    for (let i = 0; i < deck.size; i++) mk(deck.front(i), true);
+  }
+</script>
+</body>
+</html>

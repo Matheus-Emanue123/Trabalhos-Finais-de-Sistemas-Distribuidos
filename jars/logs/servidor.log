@@ -1,0 +1,16 @@
+2026-12-05 20:08:24.097  [servidor] 'MemoryGameService' registrado no RMI Registry (porta 1099, objeto na porta 1100, host 192.168.1.5)
+2026-12-05 20:08:37.786  [servidor] jogador conectado: Ana (eeb16bfe)
+2026-12-05 20:08:50.619  [servidor] Ana criou a sala A3AE (pokemon, 20 pares, até 3 jogadores)
+2026-12-05 20:08:58.098  [servidor] jogador conectado: Bob (940e617a)
+2026-12-05 20:09:10.897  [servidor] Bob entrou na sala A3AE
+2026-12-05 20:09:11.922  [servidor] [sala A3AE] matriz sorteada (5x8):
+     16   7   4   1   6  14   3  19
+      0  15   2  10   4   1   8  16
+      2  15  18  18   8   5   7  17
+     13  11  11   6  12   9  10  13
+      0  14   3   9   5  19  12  17
+2026-12-05 20:09:11.924  [servidor] partida iniciada na sala A3AE
+2026-12-05 20:09:20.795  [servidor] [sala A3AE] Ana virou (0,0) -> flip
+2026-12-05 20:09:21.809  [servidor] [sala A3AE] Ana virou (2,3) -> miss
+2026-12-05 20:10:04.196  [servidor] Bob saiu da sala A3AE
+2026-12-05 20:10:04.197  [servidor] jogador desconectado: Bob

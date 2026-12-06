@@ -1,0 +1,5 @@
+2026-12-05 20:08:24.202  [gateway] HTTP em http://192.168.1.5:8080  (cliente RMI de 192.168.1.5:1099, callbacks na porta 1101)
+2026-12-05 20:08:24.297  [gateway] conectado ao servidor RMI.
+2026-12-05 20:08:37.790  [gateway] Ana entrou (sessão dc23dfd1)
+2026-12-05 20:08:58.101  [gateway] Bob entrou (sessão fc78d2fd)
+2026-12-05 20:10:04.200  [gateway] sessão de Bob encerrada (aba fechada)
