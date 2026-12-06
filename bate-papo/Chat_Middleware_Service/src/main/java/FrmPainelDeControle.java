@@ -223,6 +223,10 @@ public class FrmPainelDeControle extends JFrame {
         b.setForeground(TEXTO);
         b.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
         b.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        // O Metal pinta o botão selecionado com a própria cor (azul-claro) e ignora o fundo:
+        // desligamos essa pintura para o fundo escuro valer e o texto branco continuar legível.
+        b.setContentAreaFilled(false);
+        b.setOpaque(true);
         if (b instanceof JToggleButton toggle) {
             toggle.addChangeListener(e -> toggle.setBackground(toggle.isSelected() ? new Color(0x005C4B) : CARTAO));
         }
