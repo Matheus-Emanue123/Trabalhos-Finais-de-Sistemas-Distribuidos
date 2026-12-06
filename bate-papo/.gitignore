@@ -1,0 +1,9 @@
+/build/
+/dist/
+/dados/
+# Chave AES: gerada por scripts/gerar_chave.sh e distribuída fora da rede. Nunca versionar.
+/config/chave.aes
+# GIFs de publicidade: gerados pelo build (scripts/GerarPublicidade.java).
+/Publicidade/
+__pycache__/
+*.pyc

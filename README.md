@@ -1,156 +1,318 @@
-# Jogo da Memória online com Java RMI
+# Sistemas Distribuídos — Trabalhos Finais (UFCI 2026)
 
-Trabalho 2 de Sistemas Distribuídos (UFCI 2026). É um jogo da memória competitivo para **2 ou 3 jogadores** em **hosts distintos** da mesma rede local ou VPN (Radmin, ZeroTier, Tailscale, Hamachi...). A comunicação distribuída usa **Java RMI**, com callbacks para as atualizações em tempo real.
+Este repositório reúne os dois trabalhos finais da disciplina:
 
-Há dois temas, cada um com deck e cenário próprios:
-
-| Tema | Deck | Cenário |
+| Pasta | Trabalho | Resumo |
 |---|---|---|
-| **Zodíaco** | 12 signos: glifo + o "ser" de cada signo, sobre o céu do elemento | Observatório celeste: estrelas cintilando, constelações, estrelas cadentes, lua e uma roda zodiacal girando sob o tabuleiro |
-| **Pokémon** | sempre os 20 Pokémon (20 pares, 40 cartas) | Arena na floresta: céu com nuvens, sol, colinas, árvores, folhas e vaga-lumes, tabuleiro em forma de campo |
+| [`bate-papo/`](bate-papo/) | **Trabalho 1** — plataforma de bate-papo | 3 tipos de cliente (Java desktop, web, Python), 2 middlewares redundantes, 2 bancos MySQL, JSON cifrado com AES-256-GCM, publicidade por multicast e failover automático |
+| [`jogo-memoria/`](jogo-memoria/) | **Trabalho 2** — jogo da memória online | Java RMI com callbacks, servidor que sorteia a matriz de pares e controla turnos, interface web 3D via gateway |
 
-As cartas foram **modeladas e renderizadas no Blender** (Cycles): no Zodíaco, cada ser do signo é uma escultura em ouro sobre esmalte com nebulosa; no Pokémon, a moldura foi modelada no Blender e a arte é a imagem de cada Pokémon. O tabuleiro é 3D (three.js, incluso em `web/vendor`): as cartas viram com animação, sobem e brilham na cor de quem achou o par. Para rodar, basta o JDK 21 e um navegador.
+Cada pasta tem o seu próprio README com os detalhes de implementação. Este documento explica os
+**conceitos** usados, mostra os **fluxos** de cada sistema e resume **como compilar e executar** no
+Linux e no Windows, sempre sem IDE.
 
 ---
 
-## Arquitetura
+## 1. Conceitos utilizados
 
-```
- Host A (servidor)                         Host B / Host C (jogadores)
-┌──────────────────────────┐              ┌──────────────────────────────┐
-│ RMI Registry :1099       │   lookup     │  WebGateway (cliente RMI)    │
-│ MemoryGameServer :1100   │◄─────────────┤  HTTP :8080  callbacks :1101 │
-│  • salas                 │  flipCard()  │        ▲            │        │
-│  • MATRIZ DE PARES       │─────────────►│  SSE   │     POST   │        │
-│  • turnos/placar/fim     │  onState()   │        │  /api/...  ▼        │
-└──────────────────────────┘  (callback)  │      Navegador (HTML/CSS/JS) │
-                                          └──────────────────────────────┘
-```
+### Comuns aos dois trabalhos
 
-* **Servidor (middleware)**, `br.ufci.memoria.server`. Objeto remoto `MemoryGameServer` registrado no RMI Registry como `MemoryGameService`. Ele sorteia a **matriz de pares de números aleatórios** (`SecureRandom` + Fisher-Yates) e é a única fonte do estado oficial: cartas viradas, acertos, erros, ordem das jogadas, turno e resultado.
-* **Gateway web**, `br.ufci.memoria.gateway`. É um **cliente Java RMI** e também um servidor HTTP (JDK `HttpServer`). O navegador não fala RMI, então o gateway faz a ponte:
-  * navegador → `POST /api/action` → gateway → **chamada RMI** (`flipCard`, `joinRoom`...)
-  * servidor → **callback RMI** `onState(...)` → gateway → **Server-Sent Events** → navegador
-* **Navegador**, `web/`. Só desenha o estado recebido. As cartas ocultas chegam como `-1`, então o cliente não tem como "espiar" a matriz.
-
-### Interfaces remotas (pacote `common`)
-
-| Interface | Quem implementa | Métodos |
+| Conceito | O que é | Onde aparece |
 |---|---|---|
-| `MemoryGameService extends Remote` | servidor | `register`, `unregister`, `listRooms`, `createRoom`, `joinRoom`, `leaveRoom`, `startGame`, `flipCard(row, col)`, `restart`, `getState` |
-| `GameListener extends Remote` (callback) | gateway (`Session`) | `onLobby`, `onState`, `onNotice`, `ping` |
+| **Cliente–servidor / middleware** | Uma camada intermediária concentra as regras e o estado oficial; os clientes só pedem operações e exibem o resultado. | Middleware do chat (`Central`), servidor RMI do jogo (`MemoryGameServer`) |
+| **Execução distribuída** | Processos em hosts diferentes, ligados pela rede (LAN, hotspot ou VPN), cada um com seu IP. | Middlewares, bancos, GlassFish e clientes em máquinas distintas; jogadores em hosts distintos |
+| **Gateway** | Ponte entre um protocolo que o navegador não fala (TCP cifrado, RMI, multicast) e um que ele fala (WebSocket, HTTP/SSE). | `GatewayChat`/`GatewayPublicidade` (chat), `WebGateway` (jogo) |
+| **Concorrência com virtual threads (Java 21)** | Threads leves para conexões que passam a maior parte do tempo bloqueadas em I/O. | Sessões do middleware, replicação, callbacks e HTTP do jogo |
+| **Execução sem IDE** | Tudo é compilado em JAR/WAR e iniciado por script ou atalho. | `gerar_jars.ps1` (Windows) e scripts `.sh` / atalhos `.desktop` (Linux) |
 
-Objetos enviados **por valor** (serializados): `GameState`, `RoomInfo`, `GameException`.
+### Trabalho 1 — bate-papo
 
-### Regras implementadas no servidor
+| Conceito | Explicação curta | Implementação |
+|---|---|---|
+| **Persistência remota (SGBD)** | As conversas ficam num MySQL acessado pela rede (JDBC), não em arquivo-texto nem só no cliente. | `sql/schema.sql`, `BancoDados.java` (tabelas `usuarios`, `mensagens`, `replicacao_pendente`, `recibos`) |
+| **Protocolo JSON** | Toda mensagem é um objeto JSON com o campo `op` (tipo da operação) e os metadados: `id` (UUID), `de`, `para`, `texto`, `criadoEm`… | `Protocolo.java`, `MensagemChat.java`; reimplementado em `protocolo.py` |
+| **Criptografia autenticada AES-256-GCM** | Cifra e autentica cada quadro: quem não tem a chave não lê nem altera o tráfego (a tag GCM detecta adulteração). O AAD amarra o canal, o sentido e um contador (anti-replay). | `Cripto.java`, `CanalSeguro.java`, `protocolo.py`; navegador ↔ GlassFish usa **WSS/TLS** |
+| **Senhas com PBKDF2** | O banco guarda só um hash lento com sal, nunca a senha. | `Senhas.java` |
+| **Interoperabilidade** | Java desktop, web e Python usam o mesmo middleware, o mesmo JSON e a mesma cifra. | `Chat_Comum` (Java) e `chat_python` (Python, byte a byte compatível) |
+| **Multicast UDP** | Um único datagrama enviado ao grupo `239.255.10.10:6670` chega a todos os hosts inscritos. | `Publicidade.java` (emissor), `ReceptorPublicidade.java`, `publicidade.py`; para o navegador, o gateway repassa por WebSocket |
+| **Replicação contínua** | Cada mensagem gravada no middleware A é enviada na hora ao B, que grava no banco B. Uma tabela "outbox" garante o reenvio se o par estiver fora. | `Replicacao.java`, tabela `replicacao_pendente` |
+| **Idempotência** | O `id` da mensagem é UUID gerado pelo cliente e chave primária: reenvios e réplicas repetidas não duplicam registros. | `BancoDados.inserirMensagem` |
+| **Failover automático** | O cliente conhece A e B; se A cai (na conexão ou durante o uso), reconecta sozinho no B e reenvia o que não foi confirmado. | `ConexaoChat.java`, `conexao.py` |
+| **Recibos de entrega/leitura** | ✓ gravada no servidor, ✓✓ cinza entregue ao destinatário, ✓✓ azul lida (na sala geral, por todos). | operação `receipt`, tabela `recibos` |
 
-* Quem começa é sorteado. Só quem tem a vez pode virar cartas; os outros recebem `GameException`.
-* Acertou o par: as cartas ficam reveladas com a cor do jogador e **ele continua com a vez**.
-* Errou: as duas cartas ficam visíveis para todos por 1,4 s, depois **desviram e a vez passa**.
-* Quando todos os pares são encontrados, o servidor apura o resultado (com empate) e notifica todos.
-* Tolerância: cada jogador tem sua própria fila de callbacks (um cliente lento não trava os outros). Um heartbeat (`ping`) a cada 5 s remove quem caiu. Se o jogador da vez sai, a vez passa adiante.
+### Trabalho 2 — jogo da memória
+
+| Conceito | Explicação curta | Implementação |
+|---|---|---|
+| **Java RMI** | Chamada de método remoto: o cliente obtém um *stub* e chama métodos como se o objeto fosse local; o RMI serializa argumentos e resultados pela rede. | `MemoryGameService extends Remote` |
+| **RMI Registry** | Serviço de nomes: o servidor publica o objeto (`rebind`) e os clientes o encontram (`lookup`). | `MemoryGameServer.start`, `WebGateway.service()` |
+| **Objetos remotos x por valor** | Objetos `Remote` ficam no servidor (só o stub viaja); objetos `Serializable` são copiados. | Remotos: `MemoryGameService`, `GameListener`. Por valor: `GameState`, `RoomInfo` |
+| **Callbacks RMI** | O cliente também exporta um objeto remoto; o servidor o chama para avisar mudanças em tempo real (sem polling). | `GameListener.onState/onLobby/onNotice` |
+| **Estado centralizado** | Só o servidor conhece a matriz e decide turnos, acertos, erros e o vencedor; cartas ocultas chegam ao cliente como `-1`. | `Room.java` |
+| **Matriz de pares aleatória** | Números em pares embaralhados com Fisher–Yates + `SecureRandom`. | `Room` |
+| **Server-Sent Events (SSE)** | Canal HTTP aberto pelo qual o gateway empurra cada novo estado ao navegador. | `WebGateway` + `web/js/app.js` |
+| **Tolerância a quedas** | Heartbeat (`ping`) a cada 5 s remove jogadores caídos; fila de callbacks por jogador evita que um cliente lento trave os outros. | `MemoryGameServer.heartbeat` |
 
 ---
 
-## Como compilar
+## 2. Fluxogramas — Trabalho 1 (bate-papo)
 
-Projeto **Maven, Java 21**, no mesmo formato dos projetos da disciplina: abra a pasta no IntelliJ (ele lê o `pom.xml`). Sem IDE:
+### 2.1 Arquitetura (implementação)
+
+```mermaid
+flowchart LR
+    subgraph Clientes
+        D["Desktop Java/Swing<br/>(client-desktop.jar)"]
+        P["Python/PySide6<br/>(chat_python)"]
+        N["Navegador<br/>(chat.jsp + chat.js)"]
+    end
+    subgraph GF["GlassFish 8"]
+        GW["GatewayChat<br/>WebSocket /ws"]
+        GP["GatewayPublicidade<br/>multicast → WebSocket"]
+        IMG["Pastas figurinhas e publicidade<br/>(HTTP)"]
+    end
+    subgraph A["Host A"]
+        MA["Middleware A<br/>(principal)"]
+        BA[("MySQL A")]
+    end
+    subgraph B["Host B"]
+        MB["Middleware B<br/>(reserva)"]
+        BB[("MySQL B")]
+    end
+    D -- "TCP · JSON · AES-GCM" --> MA
+    P -- "TCP · JSON · AES-GCM" --> MA
+    N -- "WSS" --> GW
+    GW -- "TCP · JSON · AES-GCM" --> MA
+    D -. "failover" .-> MB
+    P -. "failover" .-> MB
+    GW -. "failover" .-> MB
+    MA -- "JDBC" --> BA
+    MB -- "JDBC" --> BB
+    MA <-->|"replicação contínua<br/>repl-msg / repl-ack"| MB
+    MA -- "UDP multicast<br/>239.255.10.10:6670" --> D & P & GP
+    GP --> N
+    D & P & N -- "HTTP (imagens)" --> IMG
+```
+
+### 2.2 Envio de uma mensagem (funcionamento)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Cliente remetente
+    participant A as Middleware A
+    participant DA as MySQL A
+    participant B as Middleware B
+    participant DB as MySQL B
+    participant R as Cliente destinatário
+    C->>C: monta JSON {op:"send", msg:{id: UUID, de, para, texto}} e cifra (AES-GCM)
+    C->>A: send (fica pendente com 🕓)
+    A->>A: decifra, valida, carimba remetente e horário
+    A->>DA: INSERT mensagem + pendência de replicação (mesma transação)
+    A->>R: message (cifrado)
+    R-->>A: receipt "entregue"
+    A->>B: repl-msg
+    B->>DB: INSERT (idempotente pelo UUID)
+    B-->>A: repl-ack
+    A->>DA: apaga a pendência
+    A-->>C: ack ok → ✓
+    A-->>C: receipt entregue → ✓✓ cinza
+    R-->>A: receipt "lida" (conversa aberta e janela em foco)
+    A-->>C: receipt lida → ✓✓ azul
+```
+
+### 2.3 Failover automático (funcionamento)
+
+```mermaid
+flowchart TD
+    S([Cliente inicia]) --> T1{"Conecta ao<br/>Middleware A?"}
+    T1 -- sim --> OK["Envia hello + senha<br/>recebe welcome + histórico"]
+    T1 -- "não (timeout 2,5 s)" --> T2{"Conecta ao<br/>Middleware B?"}
+    T2 -- sim --> OK
+    T2 -- não --> ESPERA["Espera 1,5 s"] --> T1
+    OK --> USO["Conversa normalmente<br/>ping a cada 5 s"]
+    USO --> QUEDA{"Conexão caiu ou<br/>15 s sem resposta?"}
+    QUEDA -- não --> USO
+    QUEDA -- sim --> T1
+    OK --> REENVIO["Reenvia mensagens sem ack<br/>e as não replicadas (mesmo UUID)"]
+```
+
+### 2.4 Publicidade sincronizada (funcionamento)
+
+```mermaid
+flowchart LR
+    T["Timer do middleware<br/>(intervalo configurável)"] --> Q{"Sou o principal<br/>ou o par caiu?"}
+    Q -- não --> X["Não anuncia"]
+    Q -- sim --> M["Envia aviso cifrado por<br/>UDP multicast: {seq, arquivo}"]
+    M --> CD["Desktop e Python<br/>recebem o datagrama"]
+    M --> GPU["GatewayPublicidade<br/>recebe e repassa por WebSocket"]
+    GPU --> NV["Navegadores"]
+    CD --> H["Buscam o GIF por HTTP<br/>em /publicidade"]
+    NV --> H
+    H --> E["Todos exibem a mesma propaganda"]
+```
+
+---
+
+## 3. Fluxogramas — Trabalho 2 (jogo da memória)
+
+### 3.1 Arquitetura (implementação)
+
+```mermaid
+flowchart LR
+    subgraph HS["Host servidor"]
+        REG["RMI Registry :1099"]
+        SRV["MemoryGameServer :1100<br/>salas · matriz de pares<br/>turnos · placar"]
+    end
+    subgraph HJ1["Host jogador 1"]
+        G1["WebGateway<br/>cliente RMI + HTTP :8080<br/>callbacks :1101"]
+        B1["Navegador<br/>(three.js)"]
+    end
+    subgraph HJ2["Host jogador 2"]
+        G2["WebGateway"]
+        B2["Navegador"]
+    end
+    SRV -- "rebind" --> REG
+    G1 -- "lookup" --> REG
+    G2 -- "lookup" --> REG
+    G1 -- "flipCard(), joinRoom()… (RMI)" --> SRV
+    G2 -- "flipCard(), joinRoom()… (RMI)" --> SRV
+    SRV -- "onState() (callback RMI)" --> G1
+    SRV -- "onState() (callback RMI)" --> G2
+    B1 -- "POST /api/action" --> G1
+    G1 -- "SSE (estado)" --> B1
+    B2 -- "POST /api/action" --> G2
+    G2 -- "SSE (estado)" --> B2
+```
+
+### 3.2 Uma jogada (funcionamento)
+
+```mermaid
+flowchart TD
+    C["Jogador clica numa carta"] --> P["Navegador: POST /api/action"]
+    P --> R["Gateway: chamada RMI flipCard(linha, coluna)"]
+    R --> V{"É a vez<br/>deste jogador?"}
+    V -- não --> E["GameException → aviso na tela"]
+    V -- sim --> F["Servidor revela a carta"]
+    F --> Q{"É a 2ª carta<br/>da jogada?"}
+    Q -- não --> BC["Callback onState() a todos"]
+    Q -- sim --> PAR{"Os números<br/>formam par?"}
+    PAR -- sim --> AC["Marca acerto · ponto para o jogador<br/>ele CONTINUA com a vez"]
+    PAR -- não --> ER["Mostra as duas cartas por 1,4 s<br/>depois desvira e PASSA a vez"]
+    AC --> FIM{"Todos os pares<br/>encontrados?"}
+    ER --> BC
+    FIM -- não --> BC
+    FIM -- sim --> RES["Servidor apura o resultado<br/>(vitória ou empate)"] --> BC
+    BC --> SSE["Gateways repassam por SSE<br/>todos os tabuleiros se atualizam"]
+```
+
+### 3.3 Ciclo de vida da partida
+
+```mermaid
+stateDiagram-v2
+    [*] --> Lobby: register()
+    Lobby --> Sala: createRoom() / joinRoom()
+    Sala --> Partida: startGame() (sorteia matriz e quem começa)
+    Partida --> Partida: flipCard() (acerto mantém a vez / erro passa)
+    Partida --> Resultado: último par encontrado
+    Resultado --> Partida: restart()
+    Sala --> Lobby: leaveRoom()
+    Partida --> Partida: jogador caiu (heartbeat) → vez passa adiante
+```
+
+---
+
+## 4. Como executar
+
+Requisitos comuns: **JDK 21**. O bate-papo também precisa de **MySQL 8** (ou podman/docker),
+**GlassFish 8** (cliente web) e **Python 3.10+** (cliente Python).
+
+### 4.1 Linux
+
+**Bate-papo** (detalhes em [`bate-papo/README.md`](bate-papo/README.md) e [`bate-papo/docs/EXECUTAR_SEM_IDE.md`](bate-papo/docs/EXECUTAR_SEM_IDE.md)):
+
+```bash
+cd bate-papo
+python3 -m venv .venv && .venv/bin/pip install -r Chat_Cliente_Python/requirements.txt
+bash scripts/banco.sh up                         # MySQL A (3306) e B (3307) em contêineres
+bash scripts/build_and_package.sh --nova-chave   # 1º host; nos demais copie config/chave.aes e rode sem a opção
+bash scripts/run_standalone.sh web               # GlassFish: /chat, /figurinhas, /publicidade
+bash scripts/run_standalone.sh middleware-gui a  # middleware A (painel); "middleware a" = console
+bash scripts/run_standalone.sh middleware-gui b  # middleware B
+bash scripts/run_standalone.sh desktop           # cliente Java (repita para mais instâncias)
+bash scripts/run_standalone.sh python            # cliente Python (repita para mais instâncias)
+# navegador: https://localhost:8181/chat/
+bash scripts/instalar_atalhos.sh                 # opcional: atalhos no menu de aplicativos
+```
+
+**Jogo da memória** (detalhes em [`jogo-memoria/README.md`](jogo-memoria/README.md)):
+
+```bash
+cd jogo-memoria
+bash gerar_jars.sh                               # gera jars/memoria-rmi.jar
+bash jars/iniciar-servidor.sh                    # host servidor: painel Swing do middleware RMI
+bash jars/iniciar-jogador.sh IP_SERVIDOR MEU_IP  # cada jogador: gateway + navegador em http://localhost:8080
+bash jars/iniciar-tudo.sh [MEU_IP]               # atalho: servidor + gateway no mesmo host
+bash instalar_atalhos.sh                         # opcional: atalhos no menu de aplicativos
+```
+
+### 4.2 Windows (PowerShell)
+
+**Bate-papo:**
 
 ```powershell
+cd bate-papo
+py -m venv .venv; .venv\Scripts\pip install -r Chat_Cliente_Python\requirements.txt
+powershell -ExecutionPolicy Bypass -File .\gerar_jars.ps1 -NovaChave   # 1º host; nos demais copie config\chave.aes e omita -NovaChave
+```
+
+O script gera em `dist\` os JARs/WARs e os atalhos: `Iniciar Bancos (Docker).bat`,
+`Publicar Web (GlassFish).bat`, `Iniciar Middleware A.bat`, `Iniciar Middleware B.bat`,
+`Iniciar Cliente Desktop.bat` e `Iniciar Cliente Python.bat`. Use o JDK em
+`C:\Program Files\Java\jdk-21` (ou `JAVA_HOME`) e defina `GLASSFISH_HOME` para gerar o `chat.war`.
+
+**Jogo da memória:**
+
+```powershell
+cd jogo-memoria
 powershell -ExecutionPolicy Bypass -File .\gerar_jars.ps1
 ```
-Gera `jars\memoria-rmi.jar` junto com `Iniciar Servidor.bat`, `Iniciar Jogador.bat` e `Iniciar Tudo.bat`. Usa o JDK 21 de `C:\Program Files\Java\jdk-21`.
 
-## Painel do servidor (Swing)
+Gera `jars\memoria-rmi.jar`; use `Iniciar Servidor.bat`, `"Iniciar Jogador.bat" IP_SERVIDOR MEU_IP`
+ou `Iniciar Tudo.bat`.
 
-Dar dois cliques no JAR ou rodar `Iniciar Servidor.bat` abre o **painel de controle do middleware**. Nele você:
-* escolhe o IP anunciado (rede local ou VPN) e as portas;
-* liga e desliga o serviço RMI (e, se quiser, o gateway web no mesmo host);
-* vê as salas abertas, a **matriz oficial sorteada** de cada sala (pares encontrados aparecem com `*`) e o log em tempo real.
+### 4.3 Em rede (vários hosts)
 
-## Threads, concorrência e logs
+* **Bate-papo:** em `bate-papo/config/chat.properties` troque `127.0.0.1` pelos IPs dos middlewares A e B
+  e do GlassFish; em `middleware-a/b.properties` ajuste o banco (`db.url`) e o par (`par.endereco`).
+  Copie a mesma `config/chave.aes` para todos os hosts. Portas: A 6661/6663/6664/6667/6668, B 7661/7663/7664/7667/7668,
+  MySQL 3306/3307, GlassFish 8080/8181 e UDP 6670 (multicast).
+* **Jogo:** sempre informe o IP de cada máquina (`--ip`), principalmente com Wi-Fi + VPN. Libere TCP
+  1099, 1100, 1101 e 8080.
+* Se os dois projetos rodarem no **mesmo host**, o gateway do jogo e o GlassFish disputam a porta 8080:
+  suba o jogo com `java -jar memoria-rmi.jar all --http 8090` (ou `gateway … --http 8090`).
 
-| Onde | Escolha | Por quê |
-|---|---|---|
-| Callbacks do servidor para cada jogador | 1 **virtual thread** por jogador (fila própria) | os eventos chegam em ordem e um cliente lento ou caído não trava os outros |
-| HTTP do gateway (inclui o canal SSE aberto) | **virtual thread** por requisição | cada aba deixa uma conexão parada esperando; com virtual threads isso custa poucos KB |
-| Estado oficial do jogo | **`ReentrantLock`** (não `synchronized`) | `synchronized` com I/O prende a virtual thread à thread do sistema (pinning) |
-| Desvirar par errado e heartbeat | pool agendado pequeno (platform threads) | tarefas curtas e periódicas |
-| Escrita no stream SSE | `ReentrantLock` por stream | o callback e o keep-alive escrevem no mesmo canal |
+---
 
-Os logs ficam em `logs/` ao lado do JAR: `servidor.log` (salas, matriz sorteada, jogadas, quedas), `gateway.log` e `erros.log`.
-
-## Como executar em rede (hosts distintos)
-
-1. **Descubra o IP de cada máquina** na rede ou VPN (`ipconfig` no Windows). Na VPN, use o IP da VPN (ex.: `26.x.x.x` no Radmin).
-2. **No host servidor:**
-   ```bat
-   java -jar memoria-rmi.jar server --ip 192.168.1.2
-   ```
-3. **Em cada host de jogador:**
-   ```bat
-   "Iniciar Jogador.bat" 192.168.1.2 192.168.1.5
-   ```
-   O 1º argumento é o IP do servidor; o 2º é o IP **desta** máquina, que o servidor usa para chamar os callbacks. Depois, abra **http://localhost:8080**.
-4. Um jogador cria a sala, escolhe tema, pares e 2 ou 3 jogadores. Os outros clicam em **Entrar**, e o anfitrião clica em **Iniciar partida**.
-
-Atalho para o host da partida: `Iniciar Tudo.bat` sobe servidor e gateway juntos (ou marque "Gateway web neste host" no painel). Outros jogadores também podem abrir direto `http://192.168.1.2:8080`, sem rodar nada localmente.
-
-> **Sempre passe o IP explicitamente** quando a máquina tiver mais de uma rede (Wi-Fi + VPN). O programa lista as interfaces encontradas ao iniciar. O IP informado vira `java.rmi.server.hostname`, que é o endereço gravado nos stubs RMI.
-
-### Firewall
-
-Libere as portas TCP **1099** (registry), **1100** (objeto do servidor), **1101** (callbacks do gateway) e **8080** (HTTP). Todas podem ser trocadas: `--port`, `--obj-port`, `--cb-port`, `--http`.
-
-## Roteiro sugerido para a videoaula
-
-1. Mostrar `MemoryGameService` e `GameListener` (interfaces remotas), `MemoryGameServer.start` (export + `rebind` no registry) e `WebGateway.service()` (lookup).
-2. Subir o servidor no host A e os gateways nos hosts B e C, com IPs e terminais à vista.
-3. Criar a sala, entrar com os outros jogadores e iniciar. O terminal do servidor imprime a **matriz sorteada**.
-4. Mostrar um acerto (o jogador continua), um erro (a vez troca) e a tentativa fora da vez (rejeitada pelo servidor).
-5. Ir até o fim: resultado apurado pelo servidor e exibido em todas as máquinas.
-6. Opcional: fechar um gateway no meio da partida. O heartbeat remove o jogador e a vez passa.
-
-## Cartas 3D (Blender)
-
-As imagens das cartas ficam em `web/img/cards/<deck>/NN.webp` e `back.webp`. Para remodelar ou ajustar alguma (requer Blender 4.2+ e Node):
-
-```bat
-node tools\cards3d\prep.js
-"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools\cards3d\build_cards.py -- all
-python tools\cards3d\export_web.py
-python tools\cards3d\compose_pokemon.py <pasta com as imagens dos Pokémon>
-```
-
-* `build_cards.py`: cena, câmera, luzes, materiais, moldura, textos e renderização. Para renderizar só algumas: `-- zodiac 0 5 back`.
-* `beings.py`: as 12 esculturas do zodíaco (metaballs + tubos).
-* `compose_pokemon.py`: junta a moldura renderizada (`out/frames/pokemon/`) com a imagem de cada Pokémon e a pokébola do verso.
-* `export_web.py`: converte os PNGs do zodíaco para WebP e guarda os originais em `tools/cards3d/out/renders/`.
-
-Se faltar alguma imagem, o jogo usa um desenho SVG simples como reserva.
-
-## Estrutura
+## 5. Estrutura do repositório
 
 ```
-pom.xml                     projeto Maven (Java 21)
-gerar_jars.ps1              gera jars/ com o JAR e os .bat
-src/main/java/br/ufci/memoria/
-  Main.java                 ponto de entrada (painel | server | gateway | all)
-  Logs.java                 logs em arquivo (ReentrantLock por arquivo)
-  common/                   interfaces remotas e objetos serializáveis
-  server/                   MemoryGameServer (objeto remoto), Room (regras + matriz), ServerPlayer, FrmPainelServidor (Swing)
-  gateway/                  WebGateway (cliente RMI + HTTP/SSE), Session (callback), Json
-web/
-  index.html                login, lobby, tabuleiro, resultado
-  decks.html                galeria dos dois decks
-  css/cards.css             cartas 3D
-  css/style.css             interface e cenários
-  js/deck-zodiac.js         deck Zodíaco (SVG)
-  js/deck-pokemon.js        deck Pokémon (20 cartas)
-  js/scenes.js              cenários animados (canvas)
-  js/app.js                 cliente: SSE, ações, lobby, placar
-  js/board3d.js             tabuleiro 3D (three.js)
-  img/cards/                cartas renderizadas no Blender
-  vendor/                   three.js
-tools/cards3d/              pipeline de modelagem e renderização das cartas
+README.md                  este documento
+bate-papo/                 Trabalho 1
+  Chat_Comum/              protocolo JSON, AES-GCM, failover (compartilhado pelos componentes Java)
+  Chat_Middleware_Service/ middleware A/B: sessões, banco, replicação, publicidade
+  Chat_Cliente_Desktop/    cliente Java/Swing
+  Chat_Cliente_Web/        gateway WebSocket + JSP/JS (GlassFish)
+  Chat_Cliente_Python/     cliente Python/PySide6
+  config/ sql/ lib/        configurações, schema MySQL e bibliotecas
+  scripts/ atalhos/        build, execução, bancos e atalhos Linux
+  gerar_jars.ps1           build no Windows (+ atalhos .bat em dist\)
+  docs/ testes/            arquitetura, implantação, validação e teste de integração
+jogo-memoria/              Trabalho 2
+  src/main/java/…          servidor RMI, gateway web, interfaces remotas
+  web/                     interface (HTML/CSS/JS, three.js, cartas)
+  jars/                    JAR pronto + iniciadores .bat (Windows) e .sh (Linux)
+  gerar_jars.ps1 / .sh     build no Windows / Linux
+  atalhos/                 atalhos .desktop (Linux)
+  tools/cards3d/           modelagem e renderização das cartas no Blender
 ```

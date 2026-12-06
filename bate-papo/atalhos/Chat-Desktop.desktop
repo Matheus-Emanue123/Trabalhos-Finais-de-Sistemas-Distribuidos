@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Chat-Desktop
+Comment=Inicia o cliente Java Desktop
+Path=@RAIZ@
+Exec=bash @RAIZ@/scripts/run_standalone.sh desktop
+Terminal=false
+Categories=Network;Chat;

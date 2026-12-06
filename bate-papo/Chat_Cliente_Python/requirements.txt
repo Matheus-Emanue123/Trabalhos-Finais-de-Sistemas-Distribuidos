@@ -1,0 +1,3 @@
+# Cliente Python do Bate-papo SD (Python 3.10+)
+PySide6>=6.6        # interface gráfica Qt
+cryptography>=42    # AES-256-GCM compatível com javax.crypto

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Jogo da Memória — Servidor
+Comment=Painel do servidor RMI (middleware)
+Path=@RAIZ@/jars
+Exec=bash @RAIZ@/jars/iniciar-servidor.sh
+Terminal=false
+Categories=Game;Network;

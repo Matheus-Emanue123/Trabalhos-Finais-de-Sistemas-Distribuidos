@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+    <!-- Comunicação segura também no trecho navegador ↔ GlassFish: todo acesso a /chat é
+         redirecionado para HTTPS (porta 8181) e o WebSocket passa a ser WSS (TLS).
+         Do GlassFish ao middleware vale o mesmo AES-256-GCM dos outros clientes. -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Bate-papo (TLS obrigatório)</web-resource-name>
+            <url-pattern>/*</url-pattern>
+        </web-resource-collection>
+        <user-data-constraint>
+            <transport-guarantee>CONFIDENTIAL</transport-guarantee>
+        </user-data-constraint>
+    </security-constraint>
+</web-app>

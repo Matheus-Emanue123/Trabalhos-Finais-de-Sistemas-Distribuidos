@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Jogo da Memória — Jogador
+Comment=Gateway web ligado a um servidor RMI remoto
+Path=@RAIZ@/jars
+Exec=bash @RAIZ@/jars/iniciar-jogador.sh
+Terminal=true
+Categories=Game;Network;

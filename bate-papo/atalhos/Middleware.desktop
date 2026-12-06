@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Middleware A do Chat
+Comment=Middleware principal (A) com painel de controle
+Path=@RAIZ@
+Exec=bash @RAIZ@/scripts/run_standalone.sh middleware-gui a
+Terminal=false
+Categories=Network;Chat;

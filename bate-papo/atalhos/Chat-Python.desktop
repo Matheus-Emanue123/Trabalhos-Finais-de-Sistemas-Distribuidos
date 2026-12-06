@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Chat-Python
+Comment=Inicia o cliente Python (PySide6)
+Path=@RAIZ@
+Exec=bash @RAIZ@/scripts/run_standalone.sh python
+Terminal=false
+Categories=Network;Chat;

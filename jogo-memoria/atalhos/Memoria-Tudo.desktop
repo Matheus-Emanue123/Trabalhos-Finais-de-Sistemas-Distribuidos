@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Jogo da Memória — Servidor + Jogador
+Comment=Servidor e gateway neste host
+Path=@RAIZ@/jars
+Exec=bash @RAIZ@/jars/iniciar-tudo.sh
+Terminal=true
+Categories=Game;Network;
